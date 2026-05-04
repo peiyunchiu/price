@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="民宿報價">
+<meta name="theme-color" content="#5b3a29">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>民宿包棟報價</title>
+<style>
+  :root {
+    --bg: #faf6ee;
+    --bg-card: #ffffff;
+    --ink: #2d211a;
+    --ink-soft: #6b5a4d;
+    --line: #e8ddc8;
+    --brand: #5b3a29;
+    --brand-soft: #f4ead5;
+    --accent: #c97b4a;
+    --accent-soft: #fde9d4;
+    --shadow: 0 2px 8px rgba(91, 58, 41, 0.08);
+    --shadow-lg: 0 8px 24px rgba(91, 58, 41, 0.12);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    background: none;
+  }
+  .app { max-width: 600px; margin: 0 auto; padding: 16px 16px 100px; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 4px 20px;
+  }
+  header h1 {
+    margin: 0; font-size: 22px; font-weight: 700;
+    color: var(--brand); letter-spacing: 0.5px;
+  }
+
+  .tabs {
+    display: flex;
+    background: var(--brand-soft);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    flex: 1; padding: 12px; text-align: center;
+    border-radius: 11px;
+    font-weight: 600; font-size: 15px;
+    color: var(--ink-soft);
+    background: transparent;
+  }
+  .tab.active {
+    background: var(--bg-card);
+    color: var(--brand);
+    box-shadow: var(--shadow);
+  }
+
+  .card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 16px; font-weight: 700;
+    color: var(--brand);
+    border-left: 4px solid var(--accent);
+    padding-left: 10px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 14px; color: var(--ink-soft);
+    margin-bottom: 6px; font-weight: 500;
+  }
+  .field input[type="date"],
+  .field input[type="number"],
+  .field input[type="text"] {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    font-size: 17px; color: var(--ink);
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .stepper {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 6px;
+  }
+  .stepper-btn {
+    width: 50px; height: 44px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    border-radius: 10px;
+    font-size: 24px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .stepper-btn:active { background: var(--accent-soft); }
+  .stepper input {
+    flex: 1; min-width: 0;
+    border: none; background: transparent;
+    text-align: center;
+    font-size: 19px; font-weight: 600;
+    padding: 0;
+    -moz-appearance: textfield;
+  }
+  .stepper input::-webkit-outer-spin-button,
+  .stepper input::-webkit-inner-spin-button {
+    -webkit-appearance: none; margin: 0;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 0;
+  }
+  .check-row .info { flex: 1; margin-right: 12px; }
+  .check-row .info-title { font-weight: 600; font-size: 15px; }
+  .check-row .info-sub { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+
+  .toggle-btn {
+    width: 80px; height: 38px;
+    background: var(--line);
+    border-radius: 19px;
+    font-size: 13px; font-weight: 600;
+    color: white;
+    flex-shrink: 0;
+  }
+  .toggle-btn.on { background: var(--accent); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 18px;
+    background: var(--brand);
+    color: white;
+    border-radius: 14px;
+    font-size: 18px; font-weight: 700;
+    box-shadow: var(--shadow-lg);
+    margin-top: 8px;
+  }
+  .btn-primary:active { background: #4a2e1f; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 16px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    font-size: 16px; font-weight: 600;
+  }
+
+  .result-card {
+    background: linear-gradient(135deg, #fff8ec 0%, #ffffff 100%);
+    border: 2px solid var(--accent-soft);
+  }
+  .night-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 14px;
+  }
+  .night-row:last-child { border-bottom: none; }
+  .night-date { font-weight: 600; }
+  .night-meta { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+  .night-amount {
+    font-weight: 700; color: var(--brand);
+    font-variant-numeric: tabular-nums;
+    text-align: right; white-space: nowrap;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px; padding: 2px 8px;
+    border-radius: 8px; font-weight: 600;
+    margin-right: 4px;
+  }
+  .b-平日 { background: #e3eef0; color: #2c5566; }
+  .b-旺日 { background: #fce8d4; color: #a85d2c; }
+  .b-假日 { background: #fad9d9; color: #8a3030; }
+  .b-跨年 { background: #e6dafc; color: #5a3a96; }
+  .b-春節 { background: #fde2e9; color: #a23259; }
+
+  .extras-list {
+    margin: 12px 0; padding: 12px;
+    background: var(--bg); border-radius: 10px;
+  }
+  .extras-list .row {
+    display: flex; justify-content: space-between;
+    padding: 4px 0; font-size: 14px;
+  }
+  .total-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 0 8px;
+    border-top: 2px solid var(--brand-soft);
+    margin-top: 12px;
+  }
+  .total-label { font-size: 16px; font-weight: 600; color: var(--ink-soft); }
+  .total-amount {
+    font-size: 28px; font-weight: 800;
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quote-text {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px; line-height: 1.7;
+    white-space: pre-wrap; word-break: break-all;
+    max-height: 200px; overflow-y: auto;
+    color: var(--ink-soft);
+    margin: 12px 0;
+    font-family: ui-monospace, monospace;
+  }
+
+  .settings-group { margin-bottom: 18px; }
+  .settings-group-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px; letter-spacing: 1px;
+  }
+  .settings-row {
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 10px; align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row label { font-size: 14px; }
+  .settings-row input {
+    width: 110px; padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    font-size: 15px; text-align: right;
+    font-variant-numeric: tabular-nums;
+    -webkit-appearance: none;
+    -moz-appearance: textfield;
+  }
+  .settings-row input::-webkit-outer-spin-button,
+  .settings-row input::-webkit-inner-spin-button {
+    -webkit-appearance: none; margin: 0;
+  }
+
+  .holidays-list {
+    background: var(--bg); border-radius: 10px;
+    padding: 10px; margin-bottom: 10px;
+    max-height: 280px; overflow-y: auto;
+  }
+  .holiday-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px;
+    background: var(--bg-card);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+  .holiday-item:last-child { margin-bottom: 0; }
+  .holiday-type {
+    font-size: 11px; padding: 2px 6px;
+    border-radius: 6px; margin-left: 6px;
+    background: var(--brand-soft); color: var(--brand);
+  }
+  .holiday-del {
+    color: #b54848;
+    font-size: 22px;
+    padding: 4px 10px;
+    background: transparent;
+  }
+  .holiday-add {
+    display: grid;
+    grid-template-columns: 1fr 90px auto;
+    gap: 6px; margin-top: 8px;
+  }
+  .holiday-add input,
+  .holiday-add select {
+    padding: 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    font-size: 14px;
+    -webkit-appearance: none;
+    background: white;
+    font-family: inherit;
+  }
+  .holiday-add button {
+    padding: 10px 14px;
+    background: var(--accent);
+    color: white;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 30px;
+    transform: translateX(-50%);
+    background: var(--ink); color: white;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 15px; font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 1000;
+  }
+  .toast.show { opacity: 1; }
+
+  .hidden { display: none; }
+
+  .footer-hint {
+    text-align: center;
+    font-size: 12px; color: var(--ink-soft);
+    margin-top: 20px; padding: 10px;
+    opacity: 0.7;
+  }
+
+  #errBox {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: #b54848; color: white;
+    padding: 12px; font-size: 13px;
+    z-index: 9999; display: none;
+    word-break: break-all;
+  }
+  #errBox.show { display: block; }
+</style>
+</head>
+<body>
+
+<div id="errBox"></div>
+
+<div class="app">
+
+  <header>
+    <h1>包棟報價</h1>
+    <button class="stepper-btn" id="btnSettings" style="width:44px;height:44px;font-size:18px;">設定</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="quote">報價</button>
+    <button class="tab" data-tab="settings">設定</button>
+  </div>
+
+  <div id="page-quote">
+
+    <div class="card">
+      <h2>入住資訊</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label>入住日</label>
+          <input type="date" id="checkIn">
+        </div>
+        <div class="field">
+          <label>退房日</label>
+          <input type="date" id="checkOut">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>人數</h2>
+      <div class="field">
+        <label>大人</label>
+        <div class="stepper">
+          <button class="stepper-btn" data-step="adults" data-delta="-1">−</button>
+          <input type="number" id="adults" value="10" min="1">
+          <button class="stepper-btn" data-step="adults" data-delta="1">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>幼童(2-12 歲)</label>
+        <div class="stepper">
+          <button class="stepper-btn" data-step="kids" data-delta="-1">−</button>
+          <input type="number" id="kids" value="0" min="0">
+          <button class="stepper-btn" data-step="kids" data-delta="1">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>嬰兒(2 歲以下,免費不佔床)</label>
+        <div class="stepper">
+          <button class="stepper-btn" data-step="babies" data-delta="-1">−</button>
+          <input type="number" id="babies" value="0" min="0">
+          <button class="stepper-btn" data-step="babies" data-delta="1">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>寵物</h2>
+      <div class="field">
+        <label>寵物隻數(超過 1 隻請先詢問)</label>
+        <div class="stepper">
+          <button class="stepper-btn" data-step="pets" data-delta="-1">−</button>
+          <input type="number" id="pets" value="0" min="0">
+          <button class="stepper-btn" data-step="pets" data-delta="1">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>加購活動</h2>
+      <div class="check-row">
+        <div class="info">
+          <div class="info-title">森林晨間瑜珈</div>
+          <div class="info-sub">$250/人,六人成班,週末限定,需一週前預約</div>
+        </div>
+        <button class="toggle-btn" id="toggleYoga">關閉</button>
+      </div>
+      <div class="field hidden" id="yogaCountField" style="margin-top: 12px;">
+        <label>瑜珈參加人數</label>
+        <div class="stepper">
+          <button class="stepper-btn" data-step="yogaCount" data-delta="-1">−</button>
+          <input type="number" id="yogaCount" value="6" min="1">
+          <button class="stepper-btn" data-step="yogaCount" data-delta="1">+</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btnCalc">產生報價</button>
+
+    <div id="resultArea" class="hidden" style="margin-top: 20px;">
+
+      <div class="card result-card">
+        <h2>每晚明細</h2>
+        <div id="nightsBreakdown"></div>
+        <div id="extrasArea"></div>
+        <div class="total-row">
+          <div class="total-label">總計</div>
+          <div class="total-amount" id="totalAmount">$0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>報價文字預覽</h2>
+        <div class="quote-text" id="quoteText"></div>
+        <button class="btn-primary" id="btnCopy">複製到剪貼簿</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div id="page-settings" class="hidden">
+
+    <div class="card">
+      <h2>包棟費用</h2>
+
+      <div class="settings-group">
+        <div class="settings-group-title">平日(週一到四)</div>
+        <div class="settings-row"><label>10 人基礎價</label><input type="number" data-cfg="rates.weekday.base"></div>
+        <div class="settings-row"><label>加人費 / 人</label><input type="number" data-cfg="rates.weekday.extra"></div>
+        <div class="settings-row"><label>基礎人數</label><input type="number" data-cfg="rates.weekday.basePeople"></div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">旺日(週五、週日)</div>
+        <div class="settings-row"><label>10 人基礎價</label><input type="number" data-cfg="rates.peak.base"></div>
+        <div class="settings-row"><label>加人費 / 人</label><input type="number" data-cfg="rates.peak.extra"></div>
+        <div class="settings-row"><label>基礎人數</label><input type="number" data-cfg="rates.peak.basePeople"></div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">假日(週六、國定假日)</div>
+        <div class="settings-row"><label>18 人基礎價</label><input type="number" data-cfg="rates.holiday.base"></div>
+        <div class="settings-row"><label>加人費 / 人</label><input type="number" data-cfg="rates.holiday.extra"></div>
+        <div class="settings-row"><label>基礎人數</label><input type="number" data-cfg="rates.holiday.basePeople"></div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">跨年</div>
+        <div class="settings-row"><label>18 人基礎價</label><input type="number" data-cfg="rates.newyear.base"></div>
+        <div class="settings-row"><label>加人費 / 人</label><input type="number" data-cfg="rates.newyear.extra"></div>
+        <div class="settings-row"><label>基礎人數</label><input type="number" data-cfg="rates.newyear.basePeople"></div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">春節</div>
+        <div class="settings-row"><label>18 人基礎價</label><input type="number" data-cfg="rates.cny.base"></div>
+        <div class="settings-row"><label>加人費 / 人</label><input type="number" data-cfg="rates.cny.extra"></div>
+        <div class="settings-row"><label>基礎人數</label><input type="number" data-cfg="rates.cny.basePeople"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>幼童費用</h2>
+      <div class="settings-row"><label>平日 / 人</label><input type="number" data-cfg="kid.weekday"></div>
+      <div class="settings-row"><label>旺日 / 人</label><input type="number" data-cfg="kid.peak"></div>
+      <div class="settings-row"><label>假日 / 人</label><input type="number" data-cfg="kid.holiday"></div>
+      <div class="settings-row"><label>跨年 / 人</label><input type="number" data-cfg="kid.newyear"></div>
+      <div class="settings-row"><label>春節 / 人</label><input type="number" data-cfg="kid.cny"></div>
+    </div>
+
+    <div class="card">
+      <h2>寵物與加購</h2>
+      <div class="settings-row"><label>寵物入住費 / 隻</label><input type="number" data-cfg="pet.fee"></div>
+      <div class="settings-row"><label>寵物押金</label><input type="number" data-cfg="pet.deposit"></div>
+      <div class="settings-row"><label>瑜珈 / 人</label><input type="number" data-cfg="yoga.price"></div>
+    </div>
+
+    <div class="card">
+      <h2>國定假日 / 春節 / 跨年</h2>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:10px;">
+        新增日期會以「類別」套用對應價格。優先順序:春節 &gt; 跨年 &gt; 假日。
+      </div>
+      <div class="holidays-list" id="holidaysList"></div>
+      <div class="holiday-add">
+        <input type="date" id="newHolidayDate">
+        <select id="newHolidayType">
+          <option value="holiday">假日</option>
+          <option value="newyear">跨年</option>
+          <option value="cny">春節</option>
+        </select>
+        <button id="btnAddHoliday">新增</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btnSaveSettings">儲存設定</button>
+    <button class="btn-secondary" id="btnReset" style="margin-top: 10px;">還原預設值</button>
+
+  </div>
+
+  <div class="footer-hint">
+    打開瀏覽器選單選「加到主畫面」可像 App 使用<br>
+    所有資料儲存在你的手機上,離線也能用
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.onerror = function(msg, url, line, col, err) {
+  var box = document.getElementById('errBox');
+  if (box) {
+    box.className = 'show';
+    box.textContent = 'JS 錯誤(行 ' + line + '):' + msg;
+  }
+  return false;
+};
+
+(function(){
+  'use strict';
+
+  var DEFAULT_CONFIG = {
+    rates: {
+      weekday:  { base: 26000, extra: 1500, basePeople: 10 },
+      peak:     { base: 32000, extra: 2000, basePeople: 10 },
+      holiday:  { base: 57000, extra: 2000, basePeople: 18 },
+      newyear:  { base: 60000, extra: 2000, basePeople: 18 },
+      cny:      { base: 57000, extra: 2000, basePeople: 18 }
+    },
+    kid: { weekday: 800, peak: 1200, holiday: 1200, newyear: 1200, cny: 1200 },
+    pet: { fee: 800, deposit: 3000 },
+    yoga: { price: 250 },
+    holidays: [
+      { date: '2025-01-01', type: 'holiday', name: '元旦' },
+      { date: '2025-01-27', type: 'cny', name: '春節' },
+      { date: '2025-01-28', type: 'cny', name: '春節除夕' },
+      { date: '2025-01-29', type: 'cny', name: '春節初一' },
+      { date: '2025-01-30', type: 'cny', name: '春節初二' },
+      { date: '2025-01-31', type: 'cny', name: '春節初三' },
+      { date: '2025-02-28', type: 'holiday', name: '和平紀念日' },
+      { date: '2025-04-04', type: 'holiday', name: '清明節' },
+      { date: '2025-05-01', type: 'holiday', name: '勞動節' },
+      { date: '2025-05-30', type: 'holiday', name: '端午節' },
+      { date: '2025-10-06', type: 'holiday', name: '中秋節' },
+      { date: '2025-10-10', type: 'holiday', name: '國慶日' },
+      { date: '2025-12-31', type: 'newyear', name: '跨年' },
+      { date: '2026-01-01', type: 'newyear', name: '元旦/跨年' },
+      { date: '2026-02-16', type: 'cny', name: '春節除夕' },
+      { date: '2026-02-17', type: 'cny', name: '春節初一' },
+      { date: '2026-02-18', type: 'cny', name: '春節初二' },
+      { date: '2026-02-19', type: 'cny', name: '春節初三' },
+      { date: '2026-02-20', type: 'cny', name: '春節初四' },
+      { date: '2026-02-27', type: 'holiday', name: '和平紀念日' },
+      { date: '2026-04-03', type: 'holiday', name: '兒童節' },
+      { date: '2026-04-06', type: 'holiday', name: '清明節' },
+      { date: '2026-05-01', type: 'holiday', name: '勞動節' },
+      { date: '2026-06-19', type: 'holiday', name: '端午節' },
+      { date: '2026-09-25', type: 'holiday', name: '中秋節' },
+      { date: '2026-10-09', type: 'holiday', name: '國慶日' },
+      { date: '2026-12-31', type: 'newyear', name: '跨年' }
+    ]
+  };
+
+  var STORAGE_KEY = 'bnbQuoteConfigV2';
+  var CONFIG;
+
+  function loadConfig() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      var saved = JSON.parse(raw);
+      return deepMerge(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), saved);
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+  }
+
+  function deepMerge(target, source) {
+    for (var k in source) {
+      if (source.hasOwnProperty(k)) {
+        if (source[k] && typeof source[k] === 'object' && !Array.isArray(source[k])) {
+          target[k] = deepMerge(target[k] || {}, source[k]);
+        } else {
+          target[k] = source[k];
+        }
+      }
+    }
+    return target;
+  }
+
+  function saveConfig() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(CONFIG)); } catch(e) {}
+  }
+
+  function fmt(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function ymd(date) {
+    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+  }
+  function parseYmd(s) {
+    var p = s.split('-');
+    return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
+  }
+
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast show';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.className = 'toast'; }, 2200);
+  }
+
+  function categorize(date) {
+    var dateStr = ymd(date);
+    for (var i = 0; i < CONFIG.holidays.length; i++) {
+      var h = CONFIG.holidays[i];
+      if (h.date === dateStr) {
+        if (h.type === 'cny') return { key:'cny', label:'春節', name:h.name };
+        if (h.type === 'newyear') return { key:'newyear', label:'跨年', name:h.name };
+        if (h.type === 'holiday') return { key:'holiday', label:'假日', name:h.name };
+      }
+    }
+    var dow = date.getDay();
+    var dowNames = ['週日','週一','週二','週三','週四','週五','週六'];
+    if (dow === 6) return { key:'holiday', label:'假日', name:'週六' };
+    if (dow === 5 || dow === 0) return { key:'peak', label:'旺日', name:dow===5?'週五':'週日' };
+    return { key:'weekday', label:'平日', name:dowNames[dow] };
+  }
+
+  function calcOneNight(catKey, adults, kids) {
+    var r = CONFIG.rates[catKey];
+    var kidPrice = CONFIG.kid[catKey];
+    var adultBase = r.basePeople;
+    var baseFee = r.base;
+    var extraAdults = 0;
+    var extraAdultFee = 0;
+    var kidsFillingBase = 0;
+    var chargedKids = kids;
+
+    if (adults >= adultBase) {
+      extraAdults = adults - adultBase;
+      extraAdultFee = extraAdults * r.extra;
+    } else {
+      var shortfall = adultBase - adults;
+      kidsFillingBase = Math.min(kids, shortfall);
+      chargedKids = kids - kidsFillingBase;
+    }
+    var kidFee = chargedKids * kidPrice;
+
+    return {
+      baseFee: baseFee,
+      adultBase: adultBase,
+      extraAdults: extraAdults,
+      extraAdultFee: extraAdultFee,
+      extraAdultUnit: r.extra,
+      kids: kids,
+      kidsFillingBase: kidsFillingBase,
+      chargedKids: chargedKids,
+      kidUnit: kidPrice,
+      kidFee: kidFee,
+      total: baseFee + extraAdultFee + kidFee
+    };
+  }
+
+  function getVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+  function getNum(id) {
+    var v = parseInt(getVal(id));
+    return isNaN(v) ? 0 : v;
+  }
+
+  function calculate() {
+    var checkIn = getVal('checkIn');
+    var checkOut = getVal('checkOut');
+    var adults = getNum('adults');
+    var kids = getNum('kids');
+    var babies = getNum('babies');
+    var pets = getNum('pets');
+    var yogaBtn = document.getElementById('toggleYoga');
+    var yogaOn = yogaBtn && yogaBtn.className.indexOf('on') !== -1;
+    var yogaCount = getNum('yogaCount');
+
+    if (!checkIn || !checkOut) { toast('請選擇入住與退房日'); return null; }
+    var start = parseYmd(checkIn);
+    var end = parseYmd(checkOut);
+    if (end <= start) { toast('退房日須晚於入住日'); return null; }
+    if (adults < 1) { toast('大人至少 1 人'); return null; }
+
+    var nights = [];
+    var cur = new Date(start);
+    var dowNames = ['週日','週一','週二','週三','週四','週五','週六'];
+    while (cur < end) {
+      var cat = categorize(cur);
+      var detail = calcOneNight(cat.key, adults, kids);
+      nights.push({
+        date: ymd(cur),
+        dow: dowNames[cur.getDay()],
+        cat: cat,
+        detail: detail
+      });
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    var nightsTotal = 0;
+    for (var i = 0; i < nights.length; i++) nightsTotal += nights[i].detail.total;
+
+    var petFee = pets > 0 ? pets * CONFIG.pet.fee : 0;
+    var petDeposit = pets > 0 ? CONFIG.pet.deposit : 0;
+    var yogaFee = yogaOn ? yogaCount * CONFIG.yoga.price : 0;
+
+    return {
+      checkIn: checkIn, checkOut: checkOut,
+      adults: adults, kids: kids, babies: babies, pets: pets,
+      yogaOn: yogaOn, yogaCount: yogaCount,
+      nights: nights, nightsTotal: nightsTotal,
+      petFee: petFee, petDeposit: petDeposit, yogaFee: yogaFee,
+      grandTotal: nightsTotal + petFee + yogaFee
+    };
+  }
+
+  function renderResult(res) {
+    var bd = document.getElementById('nightsBreakdown');
+    var html = '';
+    for (var i = 0; i < res.nights.length; i++) {
+      var n = res.nights[i];
+      var d = n.detail;
+      var parts = ['基礎 ' + fmt(d.baseFee)];
+      if (d.extraAdults > 0) parts.push('加大人 ' + d.extraAdults + ' x ' + fmt(d.extraAdultUnit));
+      if (d.kidsFillingBase > 0) parts.push('幼童補位 ' + d.kidsFillingBase + '(免)');
+      if (d.chargedKids > 0) parts.push('幼童 ' + d.chargedKids + ' x ' + fmt(d.kidUnit));
+      html += '<div class="night-row">' +
+        '<div>' +
+          '<div class="night-date">' +
+            '<span class="badge b-' + n.cat.label + '">' + n.cat.label + '</span>' +
+            n.date + ' ' + n.dow +
+          '</div>' +
+          '<div class="night-meta">' + parts.join(' + ') + '</div>' +
+        '</div>' +
+        '<div class="night-amount">' + fmt(d.total) + '</div>' +
+      '</div>';
+    }
+    bd.innerHTML = html;
+
+    var extras = document.getElementById('extrasArea');
+    var ex = '';
+    if (res.petFee > 0 || res.yogaFee > 0 || res.petDeposit > 0) {
+      ex = '<div class="extras-list">';
+      if (res.petFee > 0) ex += '<div class="row"><span>寵物入住費 x ' + res.pets + '</span><strong>' + fmt(res.petFee) + '</strong></div>';
+      if (res.yogaFee > 0) ex += '<div class="row"><span>森林晨間瑜珈 x ' + res.yogaCount + '</span><strong>' + fmt(res.yogaFee) + '</strong></div>';
+      if (res.petDeposit > 0) ex += '<div class="row" style="color:var(--ink-soft);font-size:12px;padding-top:6px;border-top:1px dashed var(--line);margin-top:4px;"><span>寵物押金(退房返還)</span><span>' + fmt(res.petDeposit) + '</span></div>';
+      ex += '</div>';
+    }
+    extras.innerHTML = ex;
+
+    document.getElementById('totalAmount').textContent = fmt(res.grandTotal);
+    document.getElementById('quoteText').textContent = buildQuoteText(res);
+    document.getElementById('resultArea').className = '';
+
+    setTimeout(function(){
+      var ra = document.getElementById('resultArea');
+      if (ra && ra.scrollIntoView) ra.scrollIntoView({ behavior:'smooth', block:'start' });
+    }, 50);
+  }
+
+  function buildQuoteText(res) {
+    var L = [];
+    L.push('包棟報價單');
+    L.push('--------------------');
+    L.push(res.checkIn + ' ~ ' + res.checkOut + '(共 ' + res.nights.length + ' 晚)');
+    L.push('大人 ' + res.adults + ' / 幼童 ' + res.kids + ' / 嬰兒 ' + res.babies);
+    if (res.pets > 0) L.push('寵物 ' + res.pets + ' 隻');
+    L.push('');
+    L.push('每晚明細');
+    for (var i = 0; i < res.nights.length; i++) {
+      var n = res.nights[i];
+      var d = n.detail;
+      var line = n.date + '(' + n.dow + ' / ' + n.cat.label + ')';
+      if (n.cat.name && n.cat.name !== n.dow) line += ' ' + n.cat.name;
+      line += ' ' + fmt(d.total);
+      L.push(line);
+
+      var p = ['基礎 ' + fmt(d.baseFee)];
+      if (d.extraAdults > 0) p.push('加大人 ' + d.extraAdults + 'x' + fmt(d.extraAdultUnit) + '=' + fmt(d.extraAdultFee));
+      if (d.kidsFillingBase > 0) p.push('幼童補位 ' + d.kidsFillingBase + '(免)');
+      if (d.chargedKids > 0) p.push('幼童 ' + d.chargedKids + 'x' + fmt(d.kidUnit) + '=' + fmt(d.kidFee));
+      L.push('  - ' + p.join(', '));
+    }
+    L.push('');
+    L.push('住宿小計:' + fmt(res.nightsTotal));
+    if (res.petFee > 0) L.push('寵物入住費:' + fmt(res.petFee));
+    if (res.yogaFee > 0) L.push('森林晨間瑜珈:' + fmt(res.yogaFee) + '(' + res.yogaCount + ' 人)');
+    L.push('--------------------');
+    L.push('總計:' + fmt(res.grandTotal));
+    if (res.petDeposit > 0) L.push('另收寵物押金 ' + fmt(res.petDeposit) + '(退房無異味/損壞返還)');
+    L.push('');
+    L.push('※ 含早餐,最多 20 人');
+    L.push('※ 嬰兒(2 歲以下)免費不佔床');
+    if (res.yogaOn) L.push('※ 瑜珈六人成班、需一週前預約');
+    return L.join('\n');
+  }
+
+  function copyQuote() {
+    var text = document.getElementById('quoteText').textContent;
+    if (!text) { toast('請先產生報價'); return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function(){
+          toast('已複製,可貼到 LINE');
+        }, function(){ fallbackCopy(text); });
+        return;
+      }
+    } catch(e) {}
+    fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? '已複製,可貼到 LINE' : '複製失敗,請長按文字手動複製');
+    } catch (e) {
+      toast('複製失敗,請長按文字手動複製');
+    }
+  }
+
+  function getCfgValue(path) {
+    var parts = path.split('.');
+    var cur = CONFIG;
+    for (var i = 0; i < parts.length; i++) cur = cur[parts[i]];
+    return cur;
+  }
+  function setCfgValue(path, value) {
+    var parts = path.split('.');
+    var cur = CONFIG;
+    for (var i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+    cur[parts[parts.length - 1]] = value;
+  }
+
+  function loadSettingsToForm() {
+    var inputs = document.querySelectorAll('[data-cfg]');
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].value = getCfgValue(inputs[i].getAttribute('data-cfg'));
+    }
+    renderHolidays();
+  }
+
+  function saveSettingsFromForm() {
+    var inputs = document.querySelectorAll('[data-cfg]');
+    for (var i = 0; i < inputs.length; i++) {
+      var v = parseInt(inputs[i].value);
+      if (!isNaN(v)) setCfgValue(inputs[i].getAttribute('data-cfg'), v);
+    }
+    saveConfig();
+    toast('設定已儲存');
+  }
+
+  function renderHolidays() {
+    var c = document.getElementById('holidaysList');
+    var sorted = CONFIG.holidays.slice().sort(function(a,b){ return a.date.localeCompare(b.date); });
+    if (sorted.length === 0) {
+      c.innerHTML = '<div style="text-align:center;padding:16px;color:var(--ink-soft);font-size:14px;">尚未設定假日</div>';
+      return;
+    }
+    var labels = { holiday: '假日', newyear: '跨年', cny: '春節' };
+    var html = '';
+    for (var i = 0; i < sorted.length; i++) {
+      var h = sorted[i];
+      html += '<div class="holiday-item">' +
+        '<div><strong>' + h.date + '</strong>' +
+        '<span class="holiday-type">' + labels[h.type] + '</span>' +
+        '<span style="color:var(--ink-soft);font-size:13px;"> ' + (h.name || '') + '</span></div>' +
+        '<button class="holiday-del" data-del="' + h.date + '">x</button>' +
+      '</div>';
+    }
+    c.innerHTML = html;
+  }
+
+  function addHoliday() {
+    var date = getVal('newHolidayDate');
+    var type = getVal('newHolidayType');
+    if (!date) { toast('請選擇日期'); return; }
+    CONFIG.holidays = CONFIG.holidays.filter(function(h){ return h.date !== date; });
+    CONFIG.holidays.push({ date: date, type: type, name: '自訂' });
+    document.getElementById('newHolidayDate').value = '';
+    renderHolidays();
+  }
+
+  function resetSettings() {
+    if (!confirm('確定要還原所有設定為預設值?目前的修改會消失。')) return;
+    CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    saveConfig();
+    loadSettingsToForm();
+    toast('已還原預設值');
+  }
+
+  function switchTab(name) {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      if (tabs[i].getAttribute('data-tab') === name) {
+        tabs[i].className = 'tab active';
+      } else {
+        tabs[i].className = 'tab';
+      }
+    }
+    document.getElementById('page-quote').className = (name === 'quote') ? '' : 'hidden';
+    document.getElementById('page-settings').className = (name === 'settings') ? '' : 'hidden';
+    if (name === 'settings') loadSettingsToForm();
+    window.scrollTo(0, 0);
+  }
+
+  function onClick(e) {
+    var t = e.target;
+    while (t && t !== document.body) {
+      if (t.getAttribute && t.getAttribute('data-step')) {
+        var stepId = t.getAttribute('data-step');
+        var delta = parseInt(t.getAttribute('data-delta'));
+        var input = document.getElementById(stepId);
+        if (input) {
+          var min = parseInt(input.min);
+          if (isNaN(min)) min = 0;
+          var v = parseInt(input.value);
+          if (isNaN(v)) v = 0;
+          v += delta;
+          if (v < min) v = min;
+          input.value = v;
+        }
+        return;
+      }
+      if (t.getAttribute && t.getAttribute('data-del')) {
+        var date = t.getAttribute('data-del');
+        CONFIG.holidays = CONFIG.holidays.filter(function(h){ return h.date !== date; });
+        renderHolidays();
+        return;
+      }
+      if (t.getAttribute && t.getAttribute('data-tab')) {
+        switchTab(t.getAttribute('data-tab'));
+        return;
+      }
+      if (t.id === 'toggleYoga') {
+        var on = t.className.indexOf('on') !== -1;
+        if (on) {
+          t.className = 'toggle-btn';
+          t.textContent = '關閉';
+          document.getElementById('yogaCountField').className = 'field hidden';
+        } else {
+          t.className = 'toggle-btn on';
+          t.textContent = '開啟';
+          document.getElementById('yogaCountField').className = 'field';
+        }
+        return;
+      }
+      if (t.id === 'btnSettings') { switchTab('settings'); return; }
+      if (t.id === 'btnCalc') {
+        var res = calculate();
+        if (res) renderResult(res);
+        return;
+      }
+      if (t.id === 'btnCopy') { copyQuote(); return; }
+      if (t.id === 'btnSaveSettings') { saveSettingsFromForm(); return; }
+      if (t.id === 'btnReset') { resetSettings(); return; }
+      if (t.id === 'btnAddHoliday') { addHoliday(); return; }
+      t = t.parentNode;
+    }
+  }
+
+  function init() {
+    CONFIG = loadConfig();
+    var today = new Date();
+    var tomorrow = new Date();
+    tomorrow.setDate(today.getDate() + 1);
+    var ci = document.getElementById('checkIn');
+    var co = document.getElementById('checkOut');
+    if (ci) ci.value = ymd(today);
+    if (co) co.value = ymd(tomorrow);
+
+    document.addEventListener('click', onClick, false);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
